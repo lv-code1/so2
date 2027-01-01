@@ -155,7 +155,7 @@ class ScreenAnalyzer(private val context: Context) {
 
             // RGBA -> HSV (reuse)
             val hsv = reusableHsv ?: Mat().also { reusableHsv = it }
-            Imgproc.cvtColor(mat, hsv, Imgproc.COLOR_RGBA2HSV)
+            Imgproc.cvtColor(mat, hsv, Imgproc.COLOR_RGB2HSV)
 
             // Маска по цвету врага (reuse)
             val mask = reusableMask ?: Mat().also { reusableMask = it }

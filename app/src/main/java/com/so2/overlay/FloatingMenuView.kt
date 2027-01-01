@@ -206,8 +206,8 @@ class FloatingMenuView(
                         isDragging = true
                         dragStartX = event.rawX
                         dragStartY = event.rawY
-                        viewStartX = x
-                        viewStartY = y
+                        viewStartX = x.toInt()
+                        viewStartY = y.toInt()
                         return true
                     }
                     espSwitchRect.contains(event.x, event.y) -> {

@@ -109,27 +109,33 @@ class OverlayService : Service() {
         menuView = FloatingMenuView(this) { setting, value ->
             when (setting) {
                 "esp" -> {
-                    espEnabled = value
-                    overlayView?.espEnabled = value
+                    val enabled = value as? Boolean ?: return@FloatingMenuView
+                    espEnabled = enabled
+                    overlayView?.espEnabled = enabled
                 }
                 "box" -> {
-                    boxEnabled = value
-                    overlayView?.boxEnabled = value
+                    val enabled = value as? Boolean ?: return@FloatingMenuView
+                    boxEnabled = enabled
+                    overlayView?.boxEnabled = enabled
                 }
                 "line" -> {
-                    lineEnabled = value
-                    overlayView?.lineEnabled = value
+                    val enabled = value as? Boolean ?: return@FloatingMenuView
+                    lineEnabled = enabled
+                    overlayView?.lineEnabled = enabled
                 }
                 "health" -> {
-                    healthEnabled = value
-                    overlayView?.healthEnabled = value
+                    val enabled = value as? Boolean ?: return@FloatingMenuView
+                    healthEnabled = enabled
+                    overlayView?.healthEnabled = enabled
                 }
                 "aimbot" -> {
-                    aimbotEnabled = value
+                    val enabled = value as? Boolean ?: return@FloatingMenuView
+                    aimbotEnabled = enabled
                 }
                 "fov" -> {
-                    aimFov = value
-                    overlayView?.aimFov = value
+                    val fov = value as? Float ?: return@FloatingMenuView
+                    aimFov = fov
+                    overlayView?.aimFov = fov
                 }
             }
         }
