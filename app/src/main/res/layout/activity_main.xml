@@ -2,28 +2,52 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#1a1a2e">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SO2 Overlay"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:textColor="#00ffff"
+        android:layout_marginBottom="48dp" />
 
     <Button
         android:id="@+id/btnOverlay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Grant overlay permission" />
+        android:text="1. Grant Overlay Permission"
+        android:layout_marginBottom="16dp"
+        android:padding="16dp" />
 
     <Button
         android:id="@+id/btnAimbot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Configure accessibility" />
+        android:text="2. Enable Accessibility Service"
+        android:layout_marginBottom="16dp"
+        android:padding="16dp" />
 
     <Button
         android:id="@+id/btnStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Start overlay" />
+        android:text="3. Start Overlay"
+        android:backgroundTint="#00aa00"
+        android:textColor="#ffffff"
+        android:padding="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Follow steps in order. Screen capture permission will be requested."
+        android:textSize="12sp"
+        android:textColor="#888888"
+        android:layout_marginTop="32dp"
+        android:gravity="center" />
 
 </LinearLayout>

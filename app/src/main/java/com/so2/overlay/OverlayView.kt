@@ -2,6 +2,7 @@ package com.so2.overlay
 
 import android.content.Context
 import android.graphics.*
+import android.view.MotionEvent
 import android.view.View
 
 class OverlayView(context: Context) : View(context) {
@@ -38,27 +39,52 @@ class OverlayView(context: Context) : View(context) {
         alpha = 100
     }
 
-    // Данные обнаруженных врагов (будет заполняться анализатором)
+    private val backgroundPaint = Paint().apply {
+        color = Color.BLACK
+        alpha = 30
+        style = Paint.Style.FILL
+    }
+
+    // Settings
+    var espEnabled = true
+    var boxEnabled = true
+    var lineEnabled = true
+    var healthEnabled = true
+    var aimFov = 100f
+
+    // Данные обнаруженных врагов
     var detectedEnemies: List<EnemyData> = emptyList()
     var screenWidth = 0
     var screenHeight = 0
-    var aimFov = 100f
+
+    // Touch handling for menu
+    private var onSettingsClick: (() -> Unit)? = null
+    private var settingsButtonRect = RectF()
 
     data class EnemyData(
         val x: Float,
         val y: Float,
         val width: Float,
         val height: Float,
-        val health: Float, // 0-100
+        val health: Float,
         val isVisible: Boolean,
         val distance: Float
     )
+
+    fun setOnSettingsClickListener(listener: () -> Unit) {
+        onSettingsClick = listener
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
         screenWidth = width
         screenHeight = height
+
+        if (!espEnabled) return
+
+        // Draw settings button
+        drawSettingsButton(canvas)
 
         // Рисуем FOV круг для aimbot
         if (aimFov > 0) {
@@ -75,6 +101,29 @@ class OverlayView(context: Context) : View(context) {
         }
     }
 
+    private fun drawSettingsButton(canvas: Canvas) {
+        val buttonSize = 80f
+        val margin = 20f
+
+        settingsButtonRect.set(
+            margin,
+            margin,
+            margin + buttonSize,
+            margin + buttonSize
+        )
+
+        // Background
+        canvas.drawRoundRect(settingsButtonRect, 15f, 15f, backgroundPaint)
+
+        // Icon (gear symbol simplified)
+        val centerX = settingsButtonRect.centerX()
+        val centerY = settingsButtonRect.centerY()
+        val radius = 25f
+
+        canvas.drawCircle(centerX, centerY, radius, fovPaint)
+        canvas.drawCircle(centerX, centerY, radius * 0.4f, fovPaint)
+    }
+
     private fun drawEnemyESP(canvas: Canvas, enemy: EnemyData) {
         val left = enemy.x
         val top = enemy.y
@@ -82,36 +131,42 @@ class OverlayView(context: Context) : View(context) {
         val bottom = enemy.y + enemy.height
 
         // Box ESP
-        canvas.drawRect(left, top, right, bottom, boxPaint)
+        if (boxEnabled) {
+            canvas.drawRect(left, top, right, bottom, boxPaint)
+        }
 
-        // Line ESP (от низа экрана к врагу)
-        val lineStartX = screenWidth / 2f
-        val lineStartY = screenHeight.toFloat()
-        val lineEndX = enemy.x + enemy.width / 2
-        val lineEndY = enemy.y + enemy.height
-        canvas.drawLine(lineStartX, lineStartY, lineEndX, lineEndY, linePaint)
+        // Line ESP
+        if (lineEnabled) {
+            val lineStartX = screenWidth / 2f
+            val lineStartY = screenHeight.toFloat()
+            val lineEndX = enemy.x + enemy.width / 2
+            val lineEndY = enemy.y + enemy.height
+            canvas.drawLine(lineStartX, lineStartY, lineEndX, lineEndY, linePaint)
+        }
 
         // Health bar
-        val healthBarWidth = enemy.width
-        val healthBarHeight = 8f
-        val healthPercent = enemy.health / 100f
+        if (healthEnabled) {
+            val healthBarWidth = enemy.width
+            val healthBarHeight = 8f
+            val healthPercent = enemy.health / 100f
 
-        // Фон health bar
-        healthPaint.color = Color.BLACK
-        canvas.drawRect(left, top - 15, right, top - 15 + healthBarHeight, healthPaint)
+            // Фон health bar
+            healthPaint.color = Color.BLACK
+            canvas.drawRect(left, top - 15, right, top - 15 + healthBarHeight, healthPaint)
 
-        // Заполнение health bar
-        healthPaint.color = when {
-            healthPercent > 0.6f -> Color.GREEN
-            healthPercent > 0.3f -> Color.YELLOW
-            else -> Color.RED
+            // Заполнение health bar
+            healthPaint.color = when {
+                healthPercent > 0.6f -> Color.GREEN
+                healthPercent > 0.3f -> Color.YELLOW
+                else -> Color.RED
+            }
+            canvas.drawRect(
+                left, top - 15,
+                left + healthBarWidth * healthPercent,
+                top - 15 + healthBarHeight,
+                healthPaint
+            )
         }
-        canvas.drawRect(
-            left, top - 15,
-            left + healthBarWidth * healthPercent,
-            top - 15 + healthBarHeight,
-            healthPaint
-        )
 
         // Текст с дистанцией
         canvas.drawText(
@@ -119,5 +174,17 @@ class OverlayView(context: Context) : View(context) {
             left, bottom + 25,
             textPaint
         )
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> {
+                if (settingsButtonRect.contains(event.x, event.y)) {
+                    onSettingsClick?.invoke()
+                    return true
+                }
+            }
+        }
+        return super.onTouchEvent(event)
     }
 }
