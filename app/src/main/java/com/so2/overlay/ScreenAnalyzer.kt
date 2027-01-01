@@ -106,9 +106,11 @@ class ScreenAnalyzer(private val context: Context) {
             val mat = Mat()
             Utils.bitmapToMat(bitmap, mat)
 
-            // RGBA -> HSV
+            // RGBA -> RGB -> HSV
+            val rgb = Mat()
+            Imgproc.cvtColor(mat, rgb, Imgproc.COLOR_RGBA2RGB)
             val hsv = Mat()
-            Imgproc.cvtColor(mat, hsv, Imgproc.COLOR_RGBA2HSV)
+            Imgproc.cvtColor(rgb, hsv, Imgproc.COLOR_RGB2HSV)
 
             // Маска по цвету врага
             val mask = Mat()
